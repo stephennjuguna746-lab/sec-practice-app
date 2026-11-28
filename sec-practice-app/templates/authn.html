@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Broken Auth Challenge{% endblock %}
+{% block content %}
+<div class="mode-toggle">
+  <a href="{{ url_for('authn_page', mode='vulnerable') }}" class="{{ 'active vuln' if mode=='vulnerable' }}">Vulnerable mode</a>
+  <a href="{{ url_for('authn_page', mode='fixed') }}" class="{{ 'active fixed' if mode=='fixed' }}">Fixed mode</a>
+</div>
+
+<div class="card">
+  <h1>Broken Authentication <span class="badge {{ 'vuln' if mode=='vulnerable' else 'fixed' }}">{{ mode|upper }}</span></h1>
+  <p class="lead">
+    Goal: become logged in as <b>admin</b> without ever submitting admin's
+    password. In vulnerable mode, session tokens are a predictable hash with
+    no randomness and no server-side record of who they were issued to.
+  </p>
+
+  {% if current_user %}
+    <p>You are currently logged in as <b>{{ current_user }}</b>.</p>
+    <form method="post" action="{{ url_for('authn_logout') }}">
+      <input type="hidden" name="mode" value="{{ mode }}">
+      <button type="submit" class="secondary">Log out</button>
+    </form>
+  {% else %}
+    <p>Not logged in.</p>
+    <form method="post" action="{{ url_for('authn_login') }}">
+      <input type="hidden" name="mode" value="{{ mode }}">
+      <label>Username</label>
+      <input type="text" name="username" placeholder="alice">
+      <label>Password</label>
+      <input type="text" name="password" placeholder="sunshine1">
+      <button type="submit">Log in</button>
+    </form>
+  {% endif %}
+
+  <p class="lead" style="margin-top:14px;">Your current session token: <code>{{ your_token or '(none)' }}</code></p>
+
+  {% if mode == 'vulnerable' %}
+  <div class="card" style="background:#0d1117; margin-top:14px;">
+    <h2>Forge a token</h2>
+    <p class="lead">Compute md5(username) yourself and paste it here — no password required.</p>
+    <form method="post" action="{{ url_for('authn_set_token') }}">
+      <input type="hidden" name="mode" value="{{ mode }}">
+      <label>Forged token</label>
+      <input type="text" name="forged_token" placeholder="md5 hash of a username, e.g. admin">
+      <button type="submit">Set as my session token</button>
+    </form>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block tutor %}
+<button id="tutor-toggle" class="tutor-btn">💬 Tutor</button>
+<div id="tutor-panel">
+  <h3>AI Tutor — Broken Authentication</h3>
+  <div id="tutor-messages"></div>
+  <div class="tutor-actions">
+    <button id="tutor-next">Next hint</button>
+    <button id="tutor-explain" class="secondary">Explain the fix</button>
+  </div>
+</div>
+<script>initTutor('authn');</script>
+{% endblock %}

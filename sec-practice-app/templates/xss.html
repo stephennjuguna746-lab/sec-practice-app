@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}XSS Challenge{% endblock %}
+{% block content %}
+<div class="mode-toggle">
+  <a href="{{ url_for('xss_page', mode='vulnerable') }}" class="{{ 'active vuln' if mode=='vulnerable' }}">Vulnerable mode</a>
+  <a href="{{ url_for('xss_page', mode='fixed') }}" class="{{ 'active fixed' if mode=='fixed' }}">Fixed mode</a>
+</div>
+
+<div class="card">
+  <h1>Stored XSS <span class="badge {{ 'vuln' if mode=='vulnerable' else 'fixed' }}">{{ mode|upper }}</span></h1>
+  <p class="lead">
+    Goal: get a &lt;script&gt; tag you post here to actually execute when the
+    page reloads. In vulnerable mode, comment text is inserted into the page
+    without escaping.
+  </p>
+
+  <form method="post" action="{{ url_for('xss_post') }}">
+    <input type="hidden" name="mode" value="{{ mode }}">
+    <label>Name</label>
+    <input type="text" name="author" placeholder="your name" value="you">
+    <label>Comment</label>
+    <textarea name="body" placeholder="try: &lt;script&gt;alert('xss')&lt;/script&gt;"></textarea>
+    <button type="submit">Post comment</button>
+  </form>
+</div>
+
+<div class="card">
+  <h2>Comments</h2>
+  {% for c in comments %}
+    <div class="comment">
+      <div class="author">{{ c.author }}</div>
+      {% if mode == 'vulnerable' %}
+        <div>{{ c.body|safe }}</div>
+      {% else %}
+        <div>{{ c.body }}</div>
+      {% endif %}
+    </div>
+  {% else %}
+    <p class="lead">No comments yet.</p>
+  {% endfor %}
+</div>
+{% endblock %}
+
+{% block tutor %}
+<button id="tutor-toggle" class="tutor-btn">💬 Tutor</button>
+<div id="tutor-panel">
+  <h3>AI Tutor — Stored XSS</h3>
+  <div id="tutor-messages"></div>
+  <div class="tutor-actions">
+    <button id="tutor-next">Next hint</button>
+    <button id="tutor-explain" class="secondary">Explain the fix</button>
+  </div>
+</div>
+<script>initTutor('xss');</script>
+{% endblock %}

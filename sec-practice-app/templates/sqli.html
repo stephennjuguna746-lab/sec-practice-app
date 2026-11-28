@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}SQL Injection Challenge{% endblock %}
+{% block content %}
+<div class="mode-toggle">
+  <a href="{{ url_for('sqli_page', mode='vulnerable') }}" class="{{ 'active vuln' if mode=='vulnerable' }}">Vulnerable mode</a>
+  <a href="{{ url_for('sqli_page', mode='fixed') }}" class="{{ 'active fixed' if mode=='fixed' }}">Fixed mode</a>
+</div>
+
+<div class="card">
+  <h1>SQL Injection <span class="badge {{ 'vuln' if mode=='vulnerable' else 'fixed' }}">{{ mode|upper }}</span></h1>
+  <p class="lead">
+    Goal: log in as <b>admin</b> without knowing the password. In vulnerable
+    mode, this login form builds its SQL query by directly inserting your
+    input into a string.
+  </p>
+
+  <form method="post" action="{{ url_for('sqli_login') }}">
+    <input type="hidden" name="mode" value="{{ mode }}">
+    <label>Username</label>
+    <input type="text" name="username" placeholder="try: admin' -- ">
+    <label>Password</label>
+    <input type="text" name="password" placeholder="anything">
+    <button type="submit">Log in</button>
+  </form>
+
+  {% if result %}
+    <div style="margin-top:18px;" class="{{ 'result-success' if result.success else 'result-fail' }}">
+      <h2>{{ 'Access granted' if result.success else 'Access denied' }}</h2>
+      {% if result.success %}
+        <p>Logged in as <b>{{ result.user.username }}</b>{{ ' (admin)' if result.user.is_admin else '' }}.</p>
+      {% endif %}
+      <p class="lead" style="margin-bottom:4px;">Query that ran:</p>
+      <pre>{{ result.query }}</pre>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block tutor %}
+<button id="tutor-toggle" class="tutor-btn">💬 Tutor</button>
+<div id="tutor-panel">
+  <h3>AI Tutor — SQL Injection</h3>
+  <div id="tutor-messages"></div>
+  <div class="tutor-actions">
+    <button id="tutor-next">Next hint</button>
+    <button id="tutor-explain" class="secondary">Explain the fix</button>
+  </div>
+</div>
+<script>initTutor('sqli');</script>
+{% endblock %}

@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Security Practice Lab{% endblock %}</title>
+<style>
+  :root {
+    --bg: #0e1116;
+    --panel: #161b22;
+    --border: #2a3140;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --accent: #58a6ff;
+    --good: #3fb950;
+    --bad: #f85149;
+    --warn: #d29922;
+  }
+  * { box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, system-ui, "Segoe UI", Roboto, sans-serif;
+    margin: 0;
+    padding: 0 16px 60px;
+  }
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 0;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 20px;
+  }
+  header a { color: var(--text); text-decoration: none; font-weight: 600; }
+  nav a {
+    color: var(--muted);
+    text-decoration: none;
+    margin-left: 16px;
+    font-size: 14px;
+  }
+  nav a.active, nav a:hover { color: var(--accent); }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px;
+    margin-bottom: 16px;
+  }
+  h1 { font-size: 22px; margin: 0 0 8px; }
+  h2 { font-size: 17px; margin: 0 0 10px; }
+  p.lead { color: var(--muted); margin-top: 0; }
+  label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 4px; margin-top: 10px; }
+  input[type=text], input[type=password] {
+    width: 100%;
+    padding: 9px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: #0d1117;
+    color: var(--text);
+    font-size: 14px;
+  }
+  textarea {
+    width: 100%;
+    padding: 9px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: #0d1117;
+    color: var(--text);
+    font-size: 14px;
+    min-height: 70px;
+    font-family: inherit;
+  }
+  button, .btn {
+    background: var(--accent);
+    color: #0d1117;
+    border: none;
+    padding: 9px 16px;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    margin-top: 12px;
+  }
+  button.secondary { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+  .mode-toggle { display: flex; gap: 8px; margin-bottom: 16px; }
+  .mode-toggle a {
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    text-decoration: none;
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+  .mode-toggle a.active.vuln { background: rgba(248,81,73,0.15); border-color: var(--bad); color: var(--bad); }
+  .mode-toggle a.active.fixed { background: rgba(63,185,80,0.15); border-color: var(--good); color: var(--good); }
+  .badge { font-size: 11px; padding: 2px 8px; border-radius: 999px; font-weight: 700; letter-spacing: .03em; }
+  .badge.vuln { background: rgba(248,81,73,0.15); color: var(--bad); }
+  .badge.fixed { background: rgba(63,185,80,0.15); color: var(--good); }
+  pre {
+    background: #0d1117;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px 12px;
+    overflow-x: auto;
+    font-size: 12.5px;
+    color: #c9d1d9;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .result-success { border-left: 3px solid var(--good); padding-left: 12px; }
+  .result-fail { border-left: 3px solid var(--bad); padding-left: 12px; }
+  .comment { border-bottom: 1px solid var(--border); padding: 10px 0; }
+  .comment:last-child { border-bottom: none; }
+  .comment .author { font-weight: 600; font-size: 13px; color: var(--accent); }
+  .tutor-btn {
+    position: fixed;
+    bottom: 18px;
+    right: 18px;
+    background: var(--accent);
+    color: #0d1117;
+    border: none;
+    border-radius: 999px;
+    padding: 12px 18px;
+    font-weight: 700;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.4);
+    cursor: pointer;
+    z-index: 50;
+    font-size: 14px;
+  }
+  #tutor-panel {
+    position: fixed;
+    bottom: 70px;
+    right: 18px;
+    left: 18px;
+    max-width: 420px;
+    margin-left: auto;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    display: none;
+    z-index: 50;
+    max-height: 60vh;
+    overflow-y: auto;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.5);
+  }
+  #tutor-panel.open { display: block; }
+  #tutor-panel h3 { margin: 0 0 10px; font-size: 15px; color: var(--accent); }
+  #tutor-messages { display: flex; flex-direction: column; gap: 10px; margin-bottom: 10px; }
+  .tutor-msg { background: #0d1117; border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; font-size: 13.5px; line-height: 1.5; white-space: pre-wrap; }
+  #tutor-panel .tutor-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  #tutor-panel button { margin-top: 0; font-size: 13px; padding: 7px 12px; }
+  .home-link { font-size: 13px; }
+</style>
+</head>
+<body>
+<header>
+  <a href="{{ url_for('home') }}">🔒 Security Practice Lab</a>
+  <nav>
+    <a href="{{ url_for('sqli_page') }}" class="{{ 'active' if request.path == '/sqli' else '' }}">SQLi</a>
+    <a href="{{ url_for('xss_page') }}" class="{{ 'active' if request.path == '/xss' else '' }}">XSS</a>
+    <a href="{{ url_for('authn_page') }}" class="{{ 'active' if request.path == '/authn' else '' }}">Auth</a>
+  </nav>
+</header>
+
+{% block content %}{% endblock %}
+
+{% block tutor %}{% endblock %}
+
+<script>
+function initTutor(challengeKey) {
+  let stage = 0;
+  const panel = document.getElementById('tutor-panel');
+  const messages = document.getElementById('tutor-messages');
+  const toggleBtn = document.getElementById('tutor-toggle');
+
+  toggleBtn.addEventListener('click', () => {
+    panel.classList.toggle('open');
+    if (panel.classList.contains('open') && messages.children.length === 0) {
+      fetchHint(0);
+    }
+  });
+
+  function addMessage(text) {
+    const div = document.createElement('div');
+    div.className = 'tutor-msg';
+    div.textContent = text;
+    messages.appendChild(div);
+    messages.scrollTop = messages.scrollHeight;
+  }
+
+  function fetchHint(s, explain) {
+    let url = `/api/tutor/${challengeKey}?stage=${s}`;
+    if (explain) url += '&explain=1';
+    fetch(url).then(r => r.json()).then(data => {
+      addMessage(data.message);
+      if (!explain) stage = data.stage;
+    });
+  }
+
+  document.getElementById('tutor-next').addEventListener('click', () => {
+    stage += 1;
+    fetchHint(stage);
+  });
+  document.getElementById('tutor-explain').addEventListener('click', () => {
+    fetchHint(stage, true);
+  });
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Security Practice Lab{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>Welcome to your practice lab</h1>
+  <p class="lead">
+    A small, deliberately vulnerable web app that runs entirely on your own
+    device. Each challenge has a <b>vulnerable</b> mode (find the bug) and a
+    <b>fixed</b> mode (study the correct version). A tutor button in the
+    corner gives staged hints if you get stuck, and explains the "why"
+    once you crack it.
+  </p>
+</div>
+
+<div class="card">
+  <h2>1. SQL Injection — <a href="{{ url_for('sqli_page') }}">Open</a></h2>
+  <p class="lead">Log in without knowing the admin password, by exploiting a login form that builds its database query from raw text.</p>
+</div>
+
+<div class="card">
+  <h2>2. Stored XSS — <a href="{{ url_for('xss_page') }}">Open</a></h2>
+  <p class="lead">Get a comment box to run your own code in another visitor's browser.</p>
+</div>
+
+<div class="card">
+  <h2>3. Broken Authentication — <a href="{{ url_for('authn_page') }}">Open</a></h2>
+  <p class="lead">Forge a valid login session without ever typing a password.</p>
+</div>
+
+<div class="card">
+  <h2>How to use this responsibly</h2>
+  <p class="lead" style="margin-bottom:0;">
+    This only runs on 127.0.0.1 (your own device). Never deploy the
+    vulnerable code to a real server or public network — it exists purely
+    so you can see these bugs from the attacker's side, then see exactly
+    how the fixed version closes them.
+  </p>
+</div>
+{% endblock %}
